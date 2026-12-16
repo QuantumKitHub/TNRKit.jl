@@ -94,7 +94,7 @@ mutable struct ImpurityHOTRG{E, S, TT <: AbstractTensorMap{E, S, 2, 2}} <: TNRSc
             @assert a == 0 || (a - 1, b) == (0, 0) || haskey(T_imp, (a - 1, b)) "Order ($a, $b) requires order ($(a - 1), $b) to be given as well"
             @assert b == 0 || (a, b - 1) == (0, 0) || haskey(T_imp, (a, b - 1)) "Order ($a, $b) requires order ($a, $(b - 1)) to be given as well"
         end
-        return new{E, S, TT}(T, T_imp)
+        return new{E, S, TT}(T, copy(T_imp))
     end
 end
 
