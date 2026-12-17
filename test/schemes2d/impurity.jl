@@ -28,13 +28,13 @@ end
     @test keys(ImpurityHOTRG(T, T1, T1, T2).T_imp) == Set([(1, 0), (0, 1), (1, 1)])
 
     # Invalid input
-    @test_throws AssertionError ImpurityHOTRG(T, Dict{NTuple{2, Int}, typeof(T)}())   # no impurities
-    @test_throws AssertionError ImpurityHOTRG(T, Dict((0, 0) => T1))                  # (0, 0) is reserved
-    @test_throws AssertionError ImpurityHOTRG(T, Dict((1, 0) => T1, (3, 0) => T1))    # (2, 0) missing
-    @test_throws AssertionError ImpurityHOTRG(T, Dict((1, 0) => T1, (1, 1) => T1))    # (0, 1) missing
-    @test_throws AssertionError ImpurityHOTRG(T, Dict((-1, 1) => T1))                 # negative order
+    @test_throws ArgumentError ImpurityHOTRG(T, Dict{NTuple{2, Int}, typeof(T)}())   # no impurities
+    @test_throws ArgumentError ImpurityHOTRG(T, Dict((0, 0) => T1))                  # (0, 0) is reserved
+    @test_throws ArgumentError ImpurityHOTRG(T, Dict((1, 0) => T1, (3, 0) => T1))    # (2, 0) missing
+    @test_throws ArgumentError ImpurityHOTRG(T, Dict((1, 0) => T1, (1, 1) => T1))    # (0, 1) missing
+    @test_throws ArgumentError ImpurityHOTRG(T, Dict((-1, 1) => T1))                 # negative order
     T_wrong = TensorMap(randn(3, 3, 3, 3), ℂ^3 ⊗ ℂ^3 ← ℂ^3 ⊗ ℂ^3)
-    @test_throws AssertionError ImpurityHOTRG(T_wrong, T_wrong, T_wrong, T1)          # different spaces
+    @test_throws ArgumentError ImpurityHOTRG(T_wrong, T_wrong, T_wrong, T1)          # different spaces
 end
 
 @testset "ImpurityHOTRG - Single species vs legacy second order" begin

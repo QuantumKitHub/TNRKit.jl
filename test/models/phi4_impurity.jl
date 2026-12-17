@@ -95,7 +95,7 @@ end
     β = 0.3
     @test classical_ising_impurity(β; order = 2) ≈ classical_ising(Trivial, β)
     @test classical_ising_impurity(β; order = 3, h = 0.1) ≈ classical_ising_impurity(β; h = 0.1)
-    @test_throws AssertionError classical_ising_impurity(β; order = -1)
+    @test_throws ArgumentError classical_ising_impurity(β; order = -1)
 
     # Real ϕ⁴: ϕ^n
     K, μ0, λ = 6, -1.0, 1.0

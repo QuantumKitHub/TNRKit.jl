@@ -217,7 +217,7 @@ function classical_ising_impurity(β::Real; kwargs...)
 end
 classical_ising_impurity(; kwargs...) = classical_ising_impurity(ising_βc; kwargs...)
 function classical_ising_impurity(::Type{Trivial}, β::Real; T::Type{<:Number} = Float64, h = 0.0, Jx = 1.0, Jy = 1.0, order::Integer = 1)
-    @assert order ≥ 0 "The order of the impurity must be non-negative"
+    order ≥ 0 || throw(ArgumentError("The order of the impurity must be non-negative"))
     Kx, Ky = β * Jx, β * Jy
     init = zeros(T, 2, 2, 2, 2)
     # Inserting σ^order swaps cosh ↔ sinh for odd orders (σ² = 1, so even orders give the pure tensor)

@@ -85,14 +85,16 @@ mutable struct ImpurityHOTRG{E, S, TT <: AbstractTensorMap{E, S, 2, 2}} <: TNRSc
     T_imp::Dict{NTuple{2, Int}, TT}
 
     function ImpurityHOTRG(T::TT, T_imp::Dict{NTuple{2, Int}, TT}) where {E, S, TT <: AbstractTensorMap{E, S, 2, 2}}
-        @assert !isempty(T_imp) "At least one impurity tensor must be given"
+        isempty(T_imp) && throw(ArgumentError("At least one impurity tensor must be given"))
         for ((a, b), T_ab) in T_imp
-            @assert a ≥ 0 && b ≥ 0 "Orders must be non-negative, got ($a, $b)"
-            @assert (a, b) != (0, 0) "Order (0, 0) is reserved for the pure tensor T"
-            @assert space(T_ab) == space(T) "The impurity tensor of order ($a, $b) must have the same spaces as T"
+            (a ≥ 0 && b ≥ 0) || throw(ArgumentError("Orders must be non-negative, got ($a, $b)"))
+            (a, b) != (0, 0) || throw(ArgumentError("Order (0, 0) is reserved for the pure tensor T"))
+            space(T_ab) == space(T) || throw(ArgumentError("The impurity tensor of order ($a, $b) must have the same spaces as T"))
             # The update of S_{a,b} needs all S_{i,j} with i ≤ a and j ≤ b (closed downwards)
-            @assert a == 0 || (a - 1, b) == (0, 0) || haskey(T_imp, (a - 1, b)) "Order ($a, $b) requires order ($(a - 1), $b) to be given as well"
-            @assert b == 0 || (a, b - 1) == (0, 0) || haskey(T_imp, (a, b - 1)) "Order ($a, $b) requires order ($a, $(b - 1)) to be given as well"
+            for lower in ((a - 1, b), (a, b - 1))
+                (any(<(0), lower) || lower == (0, 0) || haskey(T_imp, lower)) ||
+                    throw(ArgumentError("Order ($a, $b) requires order $lower to be given as well"))
+            end
         end
         return new{E, S, TT}(T, copy(T_imp))
     end
