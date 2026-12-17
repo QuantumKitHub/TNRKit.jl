@@ -109,7 +109,9 @@ TNRKit includes several common models out of the box.
 - Ising model in 3D: `classical_ising_3D(S, β; h=0)` where `S` can be `Trivial` or `Z2Irrep` to specify the symmetry.
 - Potts model in 2D: `classical_potts(S, q, β)`, where `S` can be `Trivial` or `ZNIrrep{q}` to specify the symmetry.
 - Potts model in 2D with impurities: `classical_potts_impurity(q, β, k1, k2)` (m^k1 (m*)^k2 impurity).
-- Six Vertex model: `sixvertex(S, elt; a=1.0, b=1.0, c=1.0)` where `S` can be `Trivial`, `U1Irrep` or `CU1Irrep` to specify the symmetry and `elt` can be any number type (default is `Float64`).
+- Six Vertex model: `sixvertex(S; T=Float64, a=1.0, b=1.0, c=1.0)` where `S` can be `Trivial`, `U1Irrep` or `CU1Irrep` to specify the symmetry and `T` can be any number type (default is `Float64`).
+- Eight Vertex model: `eightvertex(S; T=Float64, a=1.0, b=1.0, c=1.0, d=1.0)` where `S` can be `Trivial`, `Z2Irrep` or `D4Irrep` to specify the symmetry and `T` can be any number type (default is `Float64`).
+- Sixteen Vertex model: `sixteenvertex(S; T=Float64, a=1.0, b=1.0, c=1.0, d=1.0, e=1.0, f=1.0, g=1.0, h=1.0)` where `S` can be `Trivial` or `Z2Irrep` to specify the symmetry and `T` can be any number type (default is `Float64`).
 - Clock model: `classical_clock(S, q, β)` where `S` can be `Trivial`, `ZNIrrep{q}` or `DNIrrep{q}` to specify the symmetry.
 - ZN Gauge theory in 3D: `ZN_gaugetheory_dual(N, β)` where `N` is the order of the gauge group.
 - XY model in 2D: `classical_XY(S, β, charge_trunc)` where `S` can be `U1Irrep` or `CU1Irrep` to specify the symmetry.
