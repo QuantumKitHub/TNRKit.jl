@@ -23,9 +23,12 @@ end
 
 output_type(finalizer::Finalizer{E}) where {E} = E
 
+# Output of `finalize!(::ImpurityHOTRG)` for a single iteration, with `E` the scalar type of the tensors
+const ImpurityHOTRG_Output{E <: Number} = NamedTuple{(:norm, :moments), Tuple{Float64, Dict{NTuple{2, Int}, E}}}
+
 const default_Finalizer = Finalizer(finalize!, Float64)
 const ImpurityTRG_Finalizer = Finalizer(finalize!, Tuple{Float64, Float64})
-const ImpurityHOTRG_Finalizer = Finalizer(finalize!, NamedTuple{(:norm, :moments), <:Tuple{Float64, Dict{NTuple{2, Int}, <:Number}}})
+ImpurityHOTRG_Finalizer(::Type{E}) where {E <: Number} = Finalizer(finalize!, ImpurityHOTRG_Output{E})
 
 # Finalization functions for the various TNR schemes
 abstract type TNRScheme{E, S} end

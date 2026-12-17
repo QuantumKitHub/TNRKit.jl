@@ -40,7 +40,7 @@ i.e. `T_imp_order1_1` holds ``A``, `T_imp_order1_2` holds ``B`` and `T_imp_order
 All impurity tensors must have the same type and spaces as `T`.
 
 # Running the algorithm
-    run!(::ImpurityHOTRG, trunc::TruncationStrategy, stop::Stopcrit[, finalizer=ImpurityHOTRG_Finalizer, finalize_beginning=true, verbosity=1])
+    run!(::ImpurityHOTRG, trunc::TruncationStrategy, stop::Stopcrit[, finalizer=ImpurityHOTRG_Finalizer(scalartype(T)), finalize_beginning=true, verbosity=1])
 
 Each step rescales the lattice by a (linear) factor of 2.
 
@@ -124,7 +124,9 @@ end
 # `step_fun` is `_step_hotrg_x` or `_step_hotrg_y` and `U` the corresponding isometry (of the pure tensor).
 # For example for order (2, 0): S_2 <- 1/4 * (R(T, S_2) + 2 R(S_1, S_1) + R(S_2, T)),
 # and for order (1, 1):         S_11 <- 1/4 * (R(T, S_11) + R(S_01, S_10) + R(S_10, S_01) + R(S_11, T)).
-function _step_impurities(step_fun, T, T_imp, U)
+function _step_impurities(
+        step_fun::F, T::TT, T_imp::Dict{NTuple{2, Int}, TT}, U::AbstractTensorMap
+    ) where {F <: Function, TT <: AbstractTensorMap}
     # Tensor of order (i, j), where (0, 0) is the pure tensor
     tensor_of_order(order) = order == (0, 0) ? T : T_imp[order]
 
@@ -169,4 +171,6 @@ function Base.show(io::IO, scheme::ImpurityHOTRG)
     return nothing
 end
 
-run!(scheme::ImpurityHOTRG, trscheme::TruncationStrategy, criterion::stopcrit; kwargs...) = run!(scheme, trscheme, criterion, ImpurityHOTRG_Finalizer; kwargs...)
+function run!(scheme::ImpurityHOTRG{E}, trscheme::TruncationStrategy, criterion::stopcrit; kwargs...) where {E}
+    return run!(scheme, trscheme, criterion, ImpurityHOTRG_Finalizer(E); kwargs...)
+end

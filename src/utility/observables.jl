@@ -2,17 +2,20 @@
 # Every element of `data` is a NamedTuple `(norm = n, moments = Dict((a, b) => ⟨Āᵃ B̄ᵇ⟩))`,
 # with Ā and B̄ the lattice averages of the two impurity operators A and B (see `ImpurityHOTRG`).
 
+# Allowed values of the `iteration` keyword: one iteration, all iterations (`:`) or a selection (e.g. `5:10`)
+const IterationIndex = Union{Integer, Colon, AbstractVector{<:Integer}}
+
 """
 $(SIGNATURES)
 
 Takes the output `data` of `run!` for an [`ImpurityHOTRG`](@ref) scheme and returns the
-expectation value of the `order`-th moment of the (lattice averaged) impurity operators ``A`` and ``B``.
+expectation value of the moment of order `order` of the (lattice averaged) impurity operators ``A`` and ``B``.
 
 - `order::Integer = k` gives ``⟨A^k⟩`` (one impurity, i.e. order `(k, 0)`).
 - `order::NTuple{2, Integer} = (a, b)` gives ``⟨A^a B^b⟩`` (two impurities, often ``B = A^*``, e.g. ϕ and ϕ†).
 
 By default the value after the last iteration is returned. Use the keyword `iteration` to select
-an other iteration (`iteration = 1` is the initial state if `finalize_beginning = true`),
+another iteration (`iteration = 1` is the initial state if `finalize_beginning = true`),
 or `iteration = :` to obtain the values of all iterations (useful to check convergence).
 
 !!! info
@@ -30,13 +33,13 @@ impurity_moment(data, (1, 1))             # ⟨A B⟩, e.g. ⟨|m|²⟩ if B = A
 
 See also: [`binder_ratio`](@ref), [`binder_cumulant`](@ref), [`free_energy`](@ref).
 """
-function impurity_moment(data, order::NTuple{2, Integer}; iteration = lastindex(data))
+function impurity_moment(data::AbstractVector{<:ImpurityHOTRG_Output}, order::NTuple{2, Integer}; iteration::IterationIndex = lastindex(data))
     return _impurity_moment(data[iteration], order)
 end
-impurity_moment(data, order::Integer; kwargs...) = impurity_moment(data, (order, 0); kwargs...)
+impurity_moment(data::AbstractVector{<:ImpurityHOTRG_Output}, order::Integer; kwargs...) = impurity_moment(data, (order, 0); kwargs...)
 
 # Single iteration
-function _impurity_moment(d::NamedTuple, order::NTuple{2, Integer})
+function _impurity_moment(d::ImpurityHOTRG_Output, order::NTuple{2, Integer})
     # ⟨A⁰ B⁰⟩ = Tr T / Tr T = 1
     order == (0, 0) && return one(valtype(d.moments))
     haskey(d.moments, order) || throw(
@@ -47,7 +50,7 @@ function _impurity_moment(d::NamedTuple, order::NTuple{2, Integer})
     return d.moments[order]
 end
 # Multiple iterations
-_impurity_moment(ds::AbstractVector, order::NTuple{2, Integer}) = map(d -> _impurity_moment(d, order), ds)
+_impurity_moment(ds::AbstractVector{<:ImpurityHOTRG_Output}, order::NTuple{2, Integer}) = map(d -> _impurity_moment(d, order), ds)
 
 """
 $(SIGNATURES)
@@ -70,15 +73,15 @@ The keyword `iteration` works as in [`impurity_moment`](@ref).
 
 See also: [`binder_cumulant`](@ref), [`impurity_moment`](@ref).
 """
-function binder_ratio(data; iteration = lastindex(data))
+function binder_ratio(data::AbstractVector{<:ImpurityHOTRG_Output}; iteration::IterationIndex = lastindex(data))
     return _binder_ratio(data[iteration])
 end
 
-function _binder_ratio(d::NamedTuple)
+function _binder_ratio(d::ImpurityHOTRG_Output)
     order2, order4 = haskey(d.moments, (2, 2)) ? ((1, 1), (2, 2)) : ((2, 0), (4, 0))
     return _impurity_moment(d, order4) / _impurity_moment(d, order2)^2
 end
-_binder_ratio(ds::AbstractVector) = map(_binder_ratio, ds)
+_binder_ratio(ds::AbstractVector{<:ImpurityHOTRG_Output}) = map(_binder_ratio, ds)
 
 """
 $(SIGNATURES)
@@ -98,6 +101,9 @@ The keyword `iteration` works as in [`impurity_moment`](@ref).
 
 See also: [`binder_ratio`](@ref), [`impurity_moment`](@ref).
 """
-function binder_cumulant(data; iteration = lastindex(data), c = haskey(data[end].moments, (2, 2)) ? 2 : 3)
+function binder_cumulant(
+        data::AbstractVector{<:ImpurityHOTRG_Output};
+        iteration::IterationIndex = lastindex(data), c::Real = haskey(data[end].moments, (2, 2)) ? 2 : 3
+    )
     return 1 .- binder_ratio(data; iteration) ./ c
 end

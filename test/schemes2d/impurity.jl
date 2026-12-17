@@ -122,10 +122,26 @@ end
     @test impurity_moment(data, 2) == impurity_moment(data, (2, 0))
     @test impurity_moment(data, 0) ≈ 1.0 rtol = 1.0e-8
 
+    @test impurity_moment(data, 2; iteration = 2:3) == impurity_moment(data, 2; iteration = :)[2:3]
+
+    # Only the output of ImpurityHOTRG is accepted
+    @test_throws MethodError impurity_moment([1.0, 2.0], 2)
+    @test_throws MethodError binder_ratio([(1.0, 2.0)])
+
     # Wrong orders
     @test_throws ArgumentError impurity_moment(data, 3)
     @test_throws ArgumentError impurity_moment(data, (0, 1))
     @test_throws ArgumentError binder_ratio(data)
+end
+
+@testset "ImpurityHOTRG - Type stability ($E)" for E in (Float32, Float64, ComplexF64)
+    β = 0.5
+    T_imps = [classical_ising_impurity(β; T = E, order = k) for k in 1:4]
+    data = run!(ImpurityHOTRG(classical_ising(Trivial, β; T = E), T_imps), truncrank(8), maxiter(3))
+
+    @test isconcretetype(eltype(data))
+    @test (@inferred impurity_moment(data, 2)) isa E
+    @test (@inferred binder_ratio(data)) isa E
 end
 
 @testset "ImpurityHOTRG - Potts model (two species)" begin
