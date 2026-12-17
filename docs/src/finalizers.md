@@ -42,7 +42,7 @@ We use this type parameter `E` to correctly allocate a `Vector{E}` in which all 
 ### Built-in Finalizers
 
 The default [`Finalizer`](@ref) is `default_Finalizer` which normalizes the tensor(s) and stores the norm.
-For the impurity methods ([`ImpurityTRG`](@ref) and [`ImpurityHOTRG`](@ref)) the defaults are `ImpurityTRG_Finalizer` and `ImpurityHOTRG_Finalizer` respectively, as these methods usually require us to store more than just one norm per iteration.
+For the impurity methods ([`ImpurityTRG`](@ref) and [`ImpurityHOTRG`](@ref)) the defaults are `ImpurityTRG_Finalizer` and `ImpurityHOTRG_Finalizer(E)` (with `E` the scalar type of the tensors) respectively, as these methods usually require us to store more than just one norm per iteration.
 
 [`TRG`](@ref), [`ATRG`](@ref), [`HOTRG`](@ref), [`BTRG`](@ref) and [`GILTTNR`](@ref) can be normalized by calculating the norm of a 2x2 patch of tensors, which is more computationally expensive but should™ be more stable.
 
