@@ -22,21 +22,21 @@ or `iteration = :` to obtain the values of all iterations (useful to check conve
 # Examples
 ```julia
 data = run!(ImpurityHOTRG(T, [T1, T2]), truncrank(16), maxiter(25))
-expectation_value(data, 1)                  # ⟨m⟩
-expectation_value(data, 2)                  # ⟨m²⟩
-expectation_value(data, 2; iteration = :)   # ⟨m²⟩ for every iteration
-expectation_value(data, (1, 1))             # ⟨A B⟩, e.g. ⟨|m|²⟩ if B = A* (if this order was computed)
+impurity_moment(data, 1)                  # ⟨m⟩
+impurity_moment(data, 2)                  # ⟨m²⟩
+impurity_moment(data, 2; iteration = :)   # ⟨m²⟩ for every iteration
+impurity_moment(data, (1, 1))             # ⟨A B⟩, e.g. ⟨|m|²⟩ if B = A* (if this order was computed)
 ```
 
 See also: [`binder_ratio`](@ref), [`binder_cumulant`](@ref), [`free_energy`](@ref).
 """
-function expectation_value(data, order::NTuple{2, Integer}; iteration = lastindex(data))
-    return _expectation_value(data[iteration], order)
+function impurity_moment(data, order::NTuple{2, Integer}; iteration = lastindex(data))
+    return _impurity_moment(data[iteration], order)
 end
-expectation_value(data, order::Integer; kwargs...) = expectation_value(data, (order, 0); kwargs...)
+impurity_moment(data, order::Integer; kwargs...) = impurity_moment(data, (order, 0); kwargs...)
 
 # Single iteration
-function _expectation_value(d::NamedTuple, order::NTuple{2, Integer})
+function _impurity_moment(d::NamedTuple, order::NTuple{2, Integer})
     # ⟨A⁰ B⁰⟩ = Tr T / Tr T = 1
     order == (0, 0) && return one(valtype(d.moments))
     haskey(d.moments, order) || throw(
@@ -47,7 +47,7 @@ function _expectation_value(d::NamedTuple, order::NTuple{2, Integer})
     return d.moments[order]
 end
 # Multiple iterations
-_expectation_value(ds::AbstractVector, order::NTuple{2, Integer}) = map(d -> _expectation_value(d, order), ds)
+_impurity_moment(ds::AbstractVector, order::NTuple{2, Integer}) = map(d -> _impurity_moment(d, order), ds)
 
 """
 $(SIGNATURES)
@@ -66,9 +66,9 @@ Limits: for a real scalar order parameter (e.g. Ising) ``U_4 → 3`` in the diso
 in the ordered phase. For a complex order parameter (e.g. Potts with ``q > 2``, complex ϕ⁴) ``U_4 → 2``
 in the disordered phase.
 
-The keyword `iteration` works as in [`expectation_value`](@ref).
+The keyword `iteration` works as in [`impurity_moment`](@ref).
 
-See also: [`binder_cumulant`](@ref), [`expectation_value`](@ref).
+See also: [`binder_cumulant`](@ref), [`impurity_moment`](@ref).
 """
 function binder_ratio(data; iteration = lastindex(data))
     return _binder_ratio(data[iteration])
@@ -76,7 +76,7 @@ end
 
 function _binder_ratio(d::NamedTuple)
     order2, order4 = haskey(d.moments, (2, 2)) ? ((1, 1), (2, 2)) : ((2, 0), (4, 0))
-    return _expectation_value(d, order4) / _expectation_value(d, order2)^2
+    return _impurity_moment(d, order4) / _impurity_moment(d, order2)^2
 end
 _binder_ratio(ds::AbstractVector) = map(_binder_ratio, ds)
 
@@ -94,9 +94,9 @@ By default `c = 3` for one impurity (real order parameter, e.g. Ising: ``U_L = 1
 and `c = 2` when the order `(2, 2)` is available (complex order parameter with ``B = A^*``: ``U_L = 1 - ⟨|m|^4⟩/(2⟨|m|^2⟩^2)``, ``U_L → 1/2`` in the ordered phase).
 It can be set manually with the keyword `c`.
 
-The keyword `iteration` works as in [`expectation_value`](@ref).
+The keyword `iteration` works as in [`impurity_moment`](@ref).
 
-See also: [`binder_ratio`](@ref), [`expectation_value`](@ref).
+See also: [`binder_ratio`](@ref), [`impurity_moment`](@ref).
 """
 function binder_cumulant(data; iteration = lastindex(data), c = haskey(data[end].moments, (2, 2)) ? 2 : 3)
     return 1 .- binder_ratio(data; iteration) ./ c

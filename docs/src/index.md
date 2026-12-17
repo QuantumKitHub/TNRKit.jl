@@ -85,13 +85,13 @@ T_imps = [classical_ising_impurity(β; order = k) for k in 1:4] # σ, σ², σ³
 scheme = ImpurityHOTRG(T, T_imps)
 data = run!(scheme, truncrank(16), maxiter(25))
 
-m2 = expectation_value(data, 2)  # ⟨m²⟩
-m4 = expectation_value(data, 4)  # ⟨m⁴⟩
+m2 = impurity_moment(data, 2)  # ⟨m²⟩
+m4 = impurity_moment(data, 4)  # ⟨m⁴⟩
 U4 = binder_ratio(data)          # ⟨m⁴⟩ / ⟨m²⟩²
 UL = binder_cumulant(data)       # 1 - ⟨m⁴⟩ / (3⟨m²⟩²)
 ```
 Two impurity operators ``A`` and ``B`` can be used: the impurity tensors are then labelled by `(a, b)` for ``A^a B^b`` and given as a `Dict`, see [`ImpurityHOTRG`](@ref).
-Then `expectation_value(data, (a, b))` gives ``⟨A^a B^b⟩``. Often ``B`` is the complex conjugate of ``A``, e.g. ``A = ϕ`` and ``B = ϕ^†`` for a complex order parameter (complex ϕ⁴ or Potts), but ``A`` and ``B`` can be any two (unrelated) operators.
+Then `impurity_moment(data, (a, b))` gives ``⟨A^a B^b⟩``. Often ``B`` is the complex conjugate of ``A``, e.g. ``A = ϕ`` and ``B = ϕ^†`` for a complex order parameter (complex ϕ⁴ or Potts), but ``A`` and ``B`` can be any two (unrelated) operators.
 
 ## Verbosity
 There are 3 levels of verbosity implemented in TNRKit:

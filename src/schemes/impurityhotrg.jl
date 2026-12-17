@@ -20,7 +20,7 @@ S_{a,b} \\leftarrow \\frac{1}{2^{a+b}} \\sum_{i=0}^{a} \\sum_{j=0}^{b} \\binom{a
 where ``S_{0,0} = T`` is the pure tensor and ``R(X, Y)`` is the HOTRG contraction of the tensors `X` and `Y`
 with the isometry of the **pure** tensor. The prefactor ``2^{-(a+b)}`` performs the average over the two halves.
 The moments are then obtained as ``⟨A^a B^b⟩ = \\mathrm{Tr}\\, S_{a,b} / \\mathrm{Tr}\\, T``,
-which can be extracted from the output of `run!` with [`expectation_value`](@ref),
+which can be extracted from the output of `run!` with [`impurity_moment`](@ref),
 [`binder_ratio`](@ref) and [`binder_cumulant`](@ref).
 
 !!! info "Which orders need to be provided?"
@@ -61,7 +61,7 @@ T_imps = [classical_ising_impurity(β; order = k) for k in 1:4]
 scheme = ImpurityHOTRG(T, T_imps)
 data = run!(scheme, truncrank(16), maxiter(25))
 
-m2 = expectation_value(data, 2)
+m2 = impurity_moment(data, 2)
 U4 = binder_ratio(data)
 
 # Complex order parameter (e.g. complex ϕ⁴) with A = ϕ and B = ϕ†: orders (a, b) up to (2, 2)

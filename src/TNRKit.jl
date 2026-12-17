@@ -135,7 +135,7 @@ include("utility/free_energy.jl")
 export free_energy
 
 include("utility/observables.jl")
-export expectation_value, binder_ratio, binder_cumulant
+export impurity_moment, binder_ratio, binder_cumulant
 
 include("utility/structuredvector.jl")
 

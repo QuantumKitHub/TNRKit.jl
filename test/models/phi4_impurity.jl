@@ -17,7 +17,7 @@ using TensorKit
 
     data = run!(scheme, truncrank(12), maxiter(25))
 
-    order_para = expectation_value(data, (1, 1))
+    order_para = impurity_moment(data, (1, 1))
     @test order_para ≈ 0.0 atol = 1.0e-6
 
     # Ordered phase
@@ -31,7 +31,7 @@ using TensorKit
 
     data = run!(scheme, truncrank(12), maxiter(25))
 
-    order_para = expectation_value(data, (1, 1))
+    order_para = impurity_moment(data, (1, 1))
     @test order_para ≈ 1.5316631237138074 rtol = 1.0e-3
 end
 
@@ -50,7 +50,7 @@ end
 
     data = run!(scheme, truncrank(12), maxiter(25))
 
-    order_para = expectation_value(data, (1, 1))
+    order_para = impurity_moment(data, (1, 1))
     @test real(order_para) ≈ 0.0 atol = 1.0e-6
 
     # Quasi long range order phase
@@ -66,7 +66,7 @@ end
 
     data = run!(scheme, truncrank(12), maxiter(25))
 
-    order_para = expectation_value(data, (1, 1))
+    order_para = impurity_moment(data, (1, 1))
     @test real(order_para) ≈ 1.1690143852848816 rtol = 1.0e-2
 
     # ABS PHI IMPURITY
@@ -84,7 +84,7 @@ end
 
     data = run!(scheme, truncrank(12), maxiter(25))
 
-    order_para = expectation_value(data, 1)
+    order_para = impurity_moment(data, 1)
     @test real(order_para) ≈ 1.296354266089897 rtol = 1.0e-2
 
 end

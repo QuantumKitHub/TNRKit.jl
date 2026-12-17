@@ -48,8 +48,8 @@ end
     data_legacy = run!(ImpurityHOTRG(T, T1, T1, T2), truncrank(12), maxiter(15))
     data_single = run!(ImpurityHOTRG(T, [T1, T2]), truncrank(12), maxiter(15))
 
-    @test expectation_value(data_legacy, (1, 1)) ≈ expectation_value(data_single, 2) rtol = 1.0e-6
-    @test expectation_value(data_legacy, (1, 0)) ≈ expectation_value(data_single, 1) rtol = 1.0e-6
+    @test impurity_moment(data_legacy, (1, 1)) ≈ impurity_moment(data_single, 2) rtol = 1.0e-6
+    @test impurity_moment(data_legacy, (1, 0)) ≈ impurity_moment(data_single, 1) rtol = 1.0e-6
     @test getindex.(data_legacy, 1) ≈ getindex.(data_single, 1)
 end
 
@@ -65,7 +65,7 @@ end
 
     data = run!(scheme, truncrank(12), maxiter(25))
 
-    m2_highT = expectation_value(data, (1, 1))
+    m2_highT = impurity_moment(data, (1, 1))
     @test m2_highT ≈ 0.0 atol = 1.0e-8
 
     # Low temperature limit (<m^2> -> 1)
@@ -79,7 +79,7 @@ end
 
     data = run!(scheme, truncrank(12), maxiter(25))
 
-    m2_lowT = expectation_value(data, (1, 1))
+    m2_lowT = impurity_moment(data, (1, 1))
     @test m2_lowT ≈ 0.9985520252066132 rtol = 1.0e-3
 end
 
@@ -89,8 +89,8 @@ end
     # High temperature: odd moments vanish, U4 -> 3, UL -> 0
     β = 0.2
     data = run!(ImpurityHOTRG(classical_ising(Trivial, β), impurities(β)), truncrank(12), maxiter(25))
-    @test expectation_value(data, 1) ≈ 0.0 atol = 1.0e-8
-    @test expectation_value(data, 3) ≈ 0.0 atol = 1.0e-8
+    @test impurity_moment(data, 1) ≈ 0.0 atol = 1.0e-8
+    @test impurity_moment(data, 3) ≈ 0.0 atol = 1.0e-8
     @test binder_ratio(data) ≈ 3.0 rtol = 1.0e-8
     @test binder_cumulant(data) ≈ 0.0 atol = 1.0e-8
 
@@ -98,8 +98,8 @@ end
     β = 1.0
     m0 = (1 - sinh(2β)^-4)^(1 / 8)
     data = run!(ImpurityHOTRG(classical_ising(Trivial, β), impurities(β)), truncrank(12), maxiter(25))
-    @test expectation_value(data, 2) ≈ m0^2 rtol = 1.0e-5
-    @test expectation_value(data, 4) ≈ m0^4 rtol = 1.0e-5
+    @test impurity_moment(data, 2) ≈ m0^2 rtol = 1.0e-5
+    @test impurity_moment(data, 4) ≈ m0^4 rtol = 1.0e-5
     @test binder_ratio(data) ≈ 1.0 rtol = 1.0e-5
     @test binder_cumulant(data) ≈ 2 / 3 rtol = 1.0e-5
 
@@ -117,14 +117,14 @@ end
     data = run!(ImpurityHOTRG(classical_ising(Trivial, β), T_imps), truncrank(8), maxiter(5))
 
     # iteration keyword
-    @test length(expectation_value(data, 2; iteration = :)) == length(data)
-    @test expectation_value(data, 2; iteration = :)[end] == expectation_value(data, 2)
-    @test expectation_value(data, 2) == expectation_value(data, (2, 0))
-    @test expectation_value(data, 0) ≈ 1.0 rtol = 1.0e-8
+    @test length(impurity_moment(data, 2; iteration = :)) == length(data)
+    @test impurity_moment(data, 2; iteration = :)[end] == impurity_moment(data, 2)
+    @test impurity_moment(data, 2) == impurity_moment(data, (2, 0))
+    @test impurity_moment(data, 0) ≈ 1.0 rtol = 1.0e-8
 
     # Wrong orders
-    @test_throws ArgumentError expectation_value(data, 3)
-    @test_throws ArgumentError expectation_value(data, (0, 1))
+    @test_throws ArgumentError impurity_moment(data, 3)
+    @test_throws ArgumentError impurity_moment(data, (0, 1))
     @test_throws ArgumentError binder_ratio(data)
 end
 
@@ -135,14 +135,14 @@ end
     # High temperature: ⟨|m|²⟩ -> 0, U4 -> 2, UL -> 0
     β = 0.1
     data = run!(ImpurityHOTRG(classical_potts_impurity(q, β, 0, 0), impurities(β)), truncrank(12), maxiter(25))
-    @test expectation_value(data, (1, 1)) ≈ 0.0 atol = 1.0e-7
+    @test impurity_moment(data, (1, 1)) ≈ 0.0 atol = 1.0e-7
     @test binder_ratio(data) ≈ 2.0 rtol = 1.0e-4
     @test binder_cumulant(data) ≈ 0.0 atol = 1.0e-4
 
     # Low temperature: ⟨|m|²⟩ -> 1, U4 -> 1, UL -> 1/2
     β = 4.0
     data = run!(ImpurityHOTRG(classical_potts_impurity(q, β, 0, 0), impurities(β)), truncrank(12), maxiter(25))
-    @test expectation_value(data, (1, 1)) ≈ 1.0 rtol = 1.0e-4
+    @test impurity_moment(data, (1, 1)) ≈ 1.0 rtol = 1.0e-4
     @test binder_ratio(data) ≈ 1.0 rtol = 1.0e-6
     @test binder_cumulant(data) ≈ 0.5 rtol = 1.0e-6
 end
