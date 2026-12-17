@@ -152,15 +152,18 @@ end
     β = 0.1
     data = run!(ImpurityHOTRG(classical_potts_impurity(q, β, 0, 0), impurities(β)), truncrank(12), maxiter(25))
     @test impurity_moment(data, (1, 1)) ≈ 0.0 atol = 1.0e-7
-    @test binder_ratio(data) ≈ 2.0 rtol = 1.0e-4
-    @test binder_cumulant(data) ≈ 0.0 atol = 1.0e-4
+    @test binder_ratio(data; conjugate = true) ≈ 2.0 rtol = 1.0e-4
+    @test binder_cumulant(data; conjugate = true) ≈ 0.0 atol = 1.0e-4
 
     # Low temperature: ⟨|m|²⟩ -> 1, U4 -> 1, UL -> 1/2
     β = 4.0
     data = run!(ImpurityHOTRG(classical_potts_impurity(q, β, 0, 0), impurities(β)), truncrank(12), maxiter(25))
     @test impurity_moment(data, (1, 1)) ≈ 1.0 rtol = 1.0e-4
-    @test binder_ratio(data) ≈ 1.0 rtol = 1.0e-6
-    @test binder_cumulant(data) ≈ 0.5 rtol = 1.0e-6
+    @test binder_ratio(data; conjugate = true) ≈ 1.0 rtol = 1.0e-6
+    @test binder_cumulant(data; conjugate = true) ≈ 0.5 rtol = 1.0e-6
+
+    # The complex convention (B = A*) is never assumed: the default needs order (4, 0)
+    @test_throws ArgumentError binder_ratio(data)
 end
 
 # ImpurityTRG

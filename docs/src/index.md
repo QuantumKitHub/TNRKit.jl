@@ -92,6 +92,7 @@ UL = binder_cumulant(data)       # 1 - ⟨m⁴⟩ / (3⟨m²⟩²)
 ```
 Two impurity operators ``A`` and ``B`` can be used: the impurity tensors are then labelled by `(a, b)` for ``A^a B^b`` and given as a `Dict`, see [`ImpurityHOTRG`](@ref).
 Then `impurity_moment(data, (a, b))` gives ``⟨A^a B^b⟩``. Often ``B`` is the complex conjugate of ``A``, e.g. ``A = ϕ`` and ``B = ϕ^†`` for a complex order parameter (complex ϕ⁴ or Potts), but ``A`` and ``B`` can be any two (unrelated) operators.
+For a complex order parameter with ``B = A^*``, use `binder_ratio(data; conjugate = true)` and `binder_cumulant(data; conjugate = true)`.
 
 ## Verbosity
 There are 3 levels of verbosity implemented in TNRKit:

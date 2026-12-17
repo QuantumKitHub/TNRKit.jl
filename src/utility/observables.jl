@@ -61,9 +61,10 @@ U_4 = \\frac{⟨m^4⟩}{⟨m^2⟩^2}
 ```
 as defined in [Morita et al. (2018)](@cite morita2019).
 
-- If the order `(2, 2)` was computed (two impurities), it is assumed that ``B = A^* = m^*`` (complex order parameter) and
+- `conjugate = false` (default): real order parameter ``m = A``, using the orders `(4, 0)` and `(2, 0)`.
+- `conjugate = true`: complex order parameter ``m = A`` with ``B = A^*``, such that
   ``U_4 = ⟨|m|^4⟩/⟨|m|^2⟩^2`` is computed from the orders `(2, 2)` and `(1, 1)`.
-- Otherwise the orders `(4, 0)` and `(2, 0)` of the first impurity ``A = m`` are used.
+  It is up to the user to make sure that the second impurity is the complex conjugate of the first one.
 
 Limits: for a real scalar order parameter (e.g. Ising) ``U_4 → 3`` in the disordered phase and ``U_4 → 1``
 in the ordered phase. For a complex order parameter (e.g. Potts with ``q > 2``, complex ϕ⁴) ``U_4 → 2``
@@ -73,15 +74,15 @@ The keyword `iteration` works as in [`impurity_moment`](@ref).
 
 See also: [`binder_cumulant`](@ref), [`impurity_moment`](@ref).
 """
-function binder_ratio(data::AbstractVector{<:ImpurityHOTRG_Output}; iteration::IterationIndex = lastindex(data))
-    return _binder_ratio(data[iteration])
+function binder_ratio(data::AbstractVector{<:ImpurityHOTRG_Output}; iteration::IterationIndex = lastindex(data), conjugate::Bool = false)
+    return _binder_ratio(data[iteration], conjugate)
 end
 
-function _binder_ratio(d::ImpurityHOTRG_Output)
-    order2, order4 = haskey(d.moments, (2, 2)) ? ((1, 1), (2, 2)) : ((2, 0), (4, 0))
+function _binder_ratio(d::ImpurityHOTRG_Output, conjugate::Bool)
+    order2, order4 = conjugate ? ((1, 1), (2, 2)) : ((2, 0), (4, 0))
     return _impurity_moment(d, order4) / _impurity_moment(d, order2)^2
 end
-_binder_ratio(ds::AbstractVector{<:ImpurityHOTRG_Output}) = map(_binder_ratio, ds)
+_binder_ratio(ds::AbstractVector{<:ImpurityHOTRG_Output}, conjugate::Bool) = map(d -> _binder_ratio(d, conjugate), ds)
 
 """
 $(SIGNATURES)
@@ -93,17 +94,17 @@ U_L = 1 - \\frac{U_4}{c}
 with ``U_4`` the [`binder_ratio`](@ref) and ``c`` the value of ``U_4`` in the disordered phase, such that
 ``U_L → 0`` in the disordered phase.
 
-By default `c = 3` for one impurity (real order parameter, e.g. Ising: ``U_L = 1 - ⟨m^4⟩/(3⟨m^2⟩^2)``, ``U_L → 2/3`` in the ordered phase)
-and `c = 2` when the order `(2, 2)` is available (complex order parameter with ``B = A^*``: ``U_L = 1 - ⟨|m|^4⟩/(2⟨|m|^2⟩^2)``, ``U_L → 1/2`` in the ordered phase).
+By default `c = 3` for `conjugate = false` (real order parameter, e.g. Ising: ``U_L = 1 - ⟨m^4⟩/(3⟨m^2⟩^2)``, ``U_L → 2/3`` in the ordered phase)
+and `c = 2` for `conjugate = true` (complex order parameter with ``B = A^*``: ``U_L = 1 - ⟨|m|^4⟩/(2⟨|m|^2⟩^2)``, ``U_L → 1/2`` in the ordered phase).
 It can be set manually with the keyword `c`.
 
-The keyword `iteration` works as in [`impurity_moment`](@ref).
+The keyword `iteration` works as in [`impurity_moment`](@ref) and `conjugate` as in [`binder_ratio`](@ref).
 
 See also: [`binder_ratio`](@ref), [`impurity_moment`](@ref).
 """
 function binder_cumulant(
         data::AbstractVector{<:ImpurityHOTRG_Output};
-        iteration::IterationIndex = lastindex(data), c::Real = haskey(data[end].moments, (2, 2)) ? 2 : 3
+        iteration::IterationIndex = lastindex(data), conjugate::Bool = false, c::Real = conjugate ? 2 : 3
     )
-    return 1 .- binder_ratio(data; iteration) ./ c
+    return 1 .- binder_ratio(data; iteration, conjugate) ./ c
 end

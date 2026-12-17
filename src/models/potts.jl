@@ -96,6 +96,8 @@ This makes it suitable to compute moments of order `(a, b)` with [`ImpurityHOTRG
     T = classical_potts_impurity(q, β, 0, 0) # pure tensor in the same basis as the impurity tensors
     T_imps = Dict((a, b) => classical_potts_impurity(q, β, a, b) for a in 0:2, b in 0:2 if (a, b) != (0, 0))
     scheme = ImpurityHOTRG(T, T_imps)
+    data = run!(scheme, truncrank(16), maxiter(25))
+    U4 = binder_ratio(data; conjugate = true)
 ```
 !!! warning
     The pure tensor [`classical_potts`](@ref) is in a different basis, so use `classical_potts_impurity(q, β, 0, 0)` as the pure tensor for impurity methods.

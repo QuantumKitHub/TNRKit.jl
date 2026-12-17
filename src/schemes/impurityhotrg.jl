@@ -68,6 +68,10 @@ U4 = binder_ratio(data)
 T = phi4_complex(Trivial, 6, μ0, λ; T = ComplexF64)
 T_imps = Dict((a, b) => phi4_complex_imp(6, μ0, λ, a, b) for a in 0:2, b in 0:2 if (a, b) != (0, 0))
 scheme = ImpurityHOTRG(T, T_imps)
+data = run!(scheme, truncrank(16), maxiter(25))
+
+ϕ2 = impurity_moment(data, (1, 1))     # ⟨|ϕ|²⟩
+U4 = binder_ratio(data; conjugate = true) # ⟨|ϕ|⁴⟩ / ⟨|ϕ|²⟩²
 ```
 
 # Fields
