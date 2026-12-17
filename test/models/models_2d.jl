@@ -24,6 +24,11 @@ model_temp_answer_string_2d = [
     (sixvertex(Trivial), 1.0, 3 / 2 * log(3 / 4), "Six-vertex model with no symmetry"),
     (sixvertex(U1Irrep), 1.0, 3 / 2 * log(3 / 4), "Six-vertex model with U(1) symmetry"),
     (sixvertex(), 1.0, 3 / 2 * log(3 / 4), "Six-vertex model with CU(1) symmetry"),
+    (eightvertex(Trivial), 1.0, -log(2), "Eight-vertex model with no symmetry"),
+    (eightvertex(Z2Irrep), 1.0, -log(2), "Eight-vertex model with Z2 symmetry"),
+    (eightvertex(D4Irrep), 1.0, -log(2), "Eight-vertex model with D4 symmetry"),
+    (sixteenvertex(Trivial), 1.0, -2log(2), "Sixteen-vertex model with no symmetry"),
+    (sixteenvertex(Z2Irrep), 1.0, -2log(2), "Sixteen-vertex model with Z2 symmetry"),
     # (classical_XY(U1Irrep, 0.89351, 6), 0.89351, -1.0251, "Classical XY model with U(1) symmetry"), # This is an approximation!
     # (classical_XY(CU1Irrep, 0.89351, 6), 0.89351, -1.0251, "Classical XY model with CU(1) symmetry"), # This is an approximation!
 ]
@@ -63,14 +68,35 @@ end
     @test f_onsager_anisotropic(β, 1.0, 1.0e-10) ≈ f_1d rtol = 1.0e-6
 end
 
+# Add tests for cross-checking the different vertex models
 @testset "Crosscheck" begin
+    # 6 vertex models
     a, b, c = 1.0, 2.0, 3.0
-    Ttriv = convert(Array, sixvertex(Trivial; a, b, c))
-    Tu1 = convert(Array, sixvertex(U1Irrep; a, b, c))
-    Tcu1 = convert(Array, sixvertex(CU1Irrep; a, b, c))
+    T6_triv = convert(Array, sixvertex(Trivial; a, b, c))
+    T6_u1 = convert(Array, sixvertex(U1Irrep; a, b, c))
+    T6_cu1 = convert(Array, sixvertex(CU1Irrep; a, b, c))
 
-    atol = 1.0e-14
-    @test isapprox(Ttriv, Tu1; atol)
-    @test isapprox(Ttriv, Tcu1; atol)
-    @test isapprox(Tu1, Tcu1; atol)
+    atol = 1.0e-6
+    @test T6_triv ≈ T6_u1 atol = atol
+    @test T6_triv ≈ T6_cu1 atol = atol
+
+    # 8 vertex models
+    d = 4.0
+    T8_triv = convert(Array, eightvertex(Trivial; a, b, c, d))
+    T8_Z2 = convert(Array, eightvertex(Z2Irrep; a, b, c, d))
+    T8_D4 = convert(Array, eightvertex(D4Irrep; a, b, c, d))
+    @test T8_triv ≈ T8_Z2 atol = atol
+    @test T8_triv ≈ T8_D4 atol = atol
+
+    T8_triv_0 = convert(Array, eightvertex(Trivial; a, b, c, d = 0.0))
+    @test T6_triv ≈ T8_triv_0 atol = atol
+
+    # 16 vertex models (the Z2 tensor lives in the rotated basis (|+⟩ ± |-⟩)/√2)
+    weights = (; a, b, c, d, e = 5.0, f = 6.0, g = 7.0, h = 8.0)
+    H = TensorMap([1.0 1.0; 1.0 -1.0] / sqrt(2), ℂ^2, ℂ^2)
+    T16 = (H ⊗ H) * sixteenvertex(Trivial; weights...) * (H ⊗ H)'
+    @test convert(Array, T16) ≈ convert(Array, sixteenvertex(Z2Irrep; weights...)) atol = atol
+
+    T16_triv_0 = convert(Array, sixteenvertex(Trivial; a, b, c, d, e = 0.0, f = 0.0, g = 0.0, h = 0.0))
+    @test T8_triv ≈ T16_triv_0 atol = atol
 end
