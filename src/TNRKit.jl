@@ -111,6 +111,12 @@ export gross_neveu_start
 include("models/sixvertex.jl")
 export sixvertex
 
+include("models/eightvertex.jl")
+export eightvertex
+
+include("models/sixteenvertex.jl")
+export sixteenvertex
+
 include("models/potts.jl")
 export classical_potts, potts_βc, classical_potts_impurity
 
