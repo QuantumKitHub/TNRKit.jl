@@ -99,11 +99,13 @@ export run!
 include("models/ising.jl")
 include("models/ising_triangular.jl")
 include("models/ising_honeycomb.jl")
+include("models/ising_plaquette.jl")
 export classical_ising, ising_βc, f_onsager, ising_cft_exact,
     ising_βc_3D, classical_ising_3D, ising_3D_free_energy_htse,
     classical_ising_impurity, ising_anisotropic_βc, f_onsager_anisotropic,
     classical_ising_triangular, ising_βc_triangular, f_onsager_triangular,
-    classical_ising_honeycomb, ising_βc_honeycomb, f_onsager_honeycomb
+    classical_ising_honeycomb, ising_βc_honeycomb, f_onsager_honeycomb,
+    classical_ising_plaquette, classical_ising_plaquette_impurity, classical_ising_plaquette_energy_impurity
 
 include("models/gross-neveu.jl")
 export gross_neveu_start
@@ -115,10 +117,10 @@ include("models/eightvertex.jl")
 export eightvertex
 
 include("models/sixteenvertex.jl")
-export sixteenvertex
+export sixteenvertex, vertex_polarization_impurity, vertex_energy_impurity
 
 include("models/potts.jl")
-export classical_potts, potts_βc, classical_potts_impurity
+export classical_potts, potts_βc, classical_potts_impurity, classical_potts_plaquette_energy_impurity
 
 include("models/clock.jl")
 export classical_clock, ZN_gauge_theory_dual
