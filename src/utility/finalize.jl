@@ -111,6 +111,18 @@ function finalize!(scheme::ImpurityHOTRG)
     return (norm = n, moments = moments)
 end
 
+# finalize! for ImpurityHOTRG_3D
+# Same output as finalize!(::ImpurityHOTRG), with the 3D trace of finalize!(::HOTRG_3D).
+function finalize!(scheme::ImpurityHOTRG_3D)
+    tr_T = @tensor scheme.T[1 1; 2 3 2 3]
+    n = norm(tr_T)
+    moments = Dict(order => (@tensor T_ab[1 1; 2 3 2 3]) / tr_T for (order, T_ab) in scheme.T_imp)
+
+    scheme.T /= n
+    map!(T_ab -> T_ab / n, values(scheme.T_imp))
+    return (norm = n, moments = moments)
+end
+
 # Finalizers for CorrelationHOTRG
 function finalize_phase1!(scheme::CorrelationHOTRG)
     n = norm(@tensor scheme.Tpure[1 2; 2 1])
