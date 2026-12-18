@@ -99,11 +99,13 @@ export run!
 include("models/ising.jl")
 include("models/ising_triangular.jl")
 include("models/ising_honeycomb.jl")
+include("models/ising_plaquette.jl")
 export classical_ising, ising_βc, f_onsager, ising_cft_exact,
     ising_βc_3D, classical_ising_3D, ising_3D_free_energy_htse,
     classical_ising_impurity, ising_anisotropic_βc, f_onsager_anisotropic,
     classical_ising_triangular, ising_βc_triangular, f_onsager_triangular,
-    classical_ising_honeycomb, ising_βc_honeycomb, f_onsager_honeycomb
+    classical_ising_honeycomb, ising_βc_honeycomb, f_onsager_honeycomb,
+    classical_ising_plaquette, classical_ising_plaquette_impurity, classical_ising_plaquette_energy_impurity
 
 include("models/gross-neveu.jl")
 export gross_neveu_start
@@ -111,8 +113,14 @@ export gross_neveu_start
 include("models/sixvertex.jl")
 export sixvertex
 
+include("models/eightvertex.jl")
+export eightvertex
+
+include("models/sixteenvertex.jl")
+export sixteenvertex, vertex_polarization_impurity, vertex_energy_impurity
+
 include("models/potts.jl")
-export classical_potts, potts_βc, classical_potts_impurity
+export classical_potts, potts_βc, classical_potts_impurity, classical_potts_plaquette_energy_impurity
 
 include("models/clock.jl")
 export classical_clock, ZN_gauge_theory_dual
@@ -121,10 +129,10 @@ include("models/XY.jl")
 export classical_XY, XY_βc
 
 include("models/phi4_real.jl")
-export phi4_real, phi4_real_imp1, phi4_real_imp2
+export phi4_real, phi4_real_imp, phi4_real_imp1, phi4_real_imp2
 
 include("models/phi4_complex.jl")
-export phi4_complex, phi4_complex_impϕ, phi4_complex_impϕdag, phi4_complex_impϕabs, phi4_complex_impϕ2, phi4_complex_all
+export phi4_complex, phi4_complex_imp, phi4_complex_impϕ, phi4_complex_impϕdag, phi4_complex_impϕabs, phi4_complex_impϕ2, phi4_complex_all
 
 include("models/quantum_1D.jl")
 export gate_to_tensor, vertical_stack_exp, vertical_stack_linear
@@ -133,6 +141,9 @@ export quantum_ising_chain, kitaev_chain
 # utility functions
 include("utility/free_energy.jl")
 export free_energy
+
+include("utility/observables.jl")
+export impurity_moment, binder_ratio, binder_cumulant
 
 include("utility/structuredvector.jl")
 

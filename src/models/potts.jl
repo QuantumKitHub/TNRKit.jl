@@ -89,6 +89,19 @@ Constructs the partition function tensor for a Potts model with `q` states
 and a given inverse temperature `β` with impurities in sectors `k1` and `k2`.
 
 The impurity breaks the ℤq symmetry, but the impurity sectors match the symmetry sectors of the model.
+
+The tensor corresponds to the impurity ``m^{k_1} (m^*)^{k_2}`` with ``m = e^{2πiσ/q}`` on this site, where `k1 = k2` (e.g. `(0, 0)`) gives the pure tensor.
+This makes it suitable to compute moments of order `(a, b)` with [`ImpurityHOTRG`](@ref), e.g. for the Binder ratio:
+```julia
+    T = classical_potts_impurity(q, β, 0, 0) # pure tensor in the same basis as the impurity tensors
+    T_imps = Dict((a, b) => classical_potts_impurity(q, β, a, b) for a in 0:2, b in 0:2 if (a, b) != (0, 0))
+    scheme = ImpurityHOTRG(T, T_imps)
+    data = run!(scheme, truncrank(16), maxiter(25))
+    U4 = binder_ratio(data; conjugate = true)
+```
+!!! warning
+    The pure tensor [`classical_potts`](@ref) is in a different basis, so use `classical_potts_impurity(q, β, 0, 0)` as the pure tensor for impurity methods.
+
 # Examples
 ```julia
     classical_potts_impurity(3) # Default inverse temperature is `potts_βc(3)`
@@ -122,4 +135,56 @@ function classical_potts_impurity(::Type{Trivial}, q::Int64, β::Real, k1::Int64
     @tensor t[-1 -2; -3 -4] := core_tensor[1 2; 3 4] * bond_tensor[-1; 1] * bond_tensor[-2; 2] * bond_tensor[3; -3] * bond_tensor[4; -4] * (1 / q)
 
     return t
+end
+
+"""
+    classical_potts_plaquette_energy_impurity(q::Int64; kwargs...)
+    classical_potts_plaquette_energy_impurity(q::Int64, β::Real; kwargs...)
+    classical_potts_plaquette_energy_impurity(::Type{Trivial}, q::Int64, β::Real; T::Type{<:Number} = Float64, order::Integer = 1)
+
+Constructs the partition function tensor `classical_potts(Trivial, q, β)` (in the spin basis) for the classical Potts model
+with `q` states and a given inverse temperature `β` with the energy impurity ``e^{order}``.
+Compatible with no symmetry. Defaults to `β = potts_βc(q)` if the inverse temperature is not provided.
+
+That tensor is a plaquette tensor: its legs are the four corner spins ``σ_W, σ_S, σ_N, σ_E`` of a black
+plaquette (the SW, SE, NW and NE corners, as drawn in [`classical_ising_plaquette`](@ref)) and its weight is
+``e^{-βE}`` with ``E = -δ(σ_W, σ_S) - δ(σ_S, σ_E) - δ(σ_N, σ_E) - δ(σ_N, σ_W)``, the energy of the four bonds of the plaquette. Every spin is shared by two tensors, so the energy per spin is
+
+```math
+e = \\frac{E}{2} .
+```
+
+The insertion is symmetric over the four bonds, and every entry of the tensor is multiplied by ``e^{order}``.
+Every bond is in exactly one tensor, so [`ImpurityHOTRG`](@ref) gives the moments of the energy per spin.
+The order `0` gives the pure tensor.
+
+!!! warning
+    Use `classical_potts(Trivial, q, β)` as the pure tensor, not [`classical_potts_impurity`](@ref), which is in a different basis.
+
+# Examples
+```julia
+    q = 3
+    β = potts_βc(q)
+    T = classical_potts(Trivial, q, β)
+    T_imps = [classical_potts_plaquette_energy_impurity(q, β; order = k) for k in 1:2]
+    data = run!(ImpurityHOTRG(T, T_imps), truncrank(16), maxiter(10))
+    u = impurity_moment(data, 1) # internal energy per spin, -(1 + 1/√q) at βc
+```
+
+See also: [`classical_potts`](@ref), [`classical_ising_plaquette_energy_impurity`](@ref).
+"""
+function classical_potts_plaquette_energy_impurity(q::Int64, β::Real; kwargs...)
+    return classical_potts_plaquette_energy_impurity(Trivial, q, β; kwargs...)
+end
+classical_potts_plaquette_energy_impurity(q::Int64; kwargs...) = classical_potts_plaquette_energy_impurity(q, potts_βc(q); kwargs...)
+function classical_potts_plaquette_energy_impurity(::Type{Trivial}, q::Int64, β::Real; T::Type{<:Number} = Float64, order::Integer = 1)
+    order ≥ 0 || throw(ArgumentError("The order of the impurity must be non-negative"))
+    t = zeros(T, q, q, q, q)
+    for i in 1:q, j in 1:q, k in 1:q, l in 1:q
+        # same energy as in TNRKit's `potts_tensor`: the four bonds around the plaquette
+        E = -(Int(i == j) + Int(j == l) + Int(k == l) + Int(k == i))
+        # per spin: two spins per tensor
+        t[i, j, k, l] = exp(-β * E) * (E / 2)^order
+    end
+    return TensorMap(t, ℂ^q ⊗ ℂ^q ← ℂ^q ⊗ ℂ^q)
 end
