@@ -39,6 +39,7 @@ Many common TNR schemes have already been implemented:
 **Impurity Methods**
 * [`ImpurityTRG`](@ref)
 * [`ImpurityHOTRG`](@ref) (moments of arbitrary order, see [Impurity methods: moments of the order parameter](@ref))
+* [`ImpurityHOTRG_3D`](@ref) (moments of arbitrary order with 3D HOTRG, see [Impurity methods: moments of the order parameter](@ref))
 
 **3D cubic tensor networks**
 * [`ATRG_3D`](@ref) (anisotropic TRG)
@@ -94,6 +95,15 @@ Two impurity operators ``A`` and ``B`` can be used: the impurity tensors are the
 Then `impurity_moment(data, (a, b))` gives ``⟨A^a B^b⟩``. Often ``B`` is the complex conjugate of ``A``, e.g. ``A = ϕ`` and ``B = ϕ^†`` for a complex order parameter (complex ϕ⁴ or Potts), but ``A`` and ``B`` can be any two (unrelated) operators.
 For a complex order parameter with ``B = A^*``, use `binder_ratio(data; conjugate = true)` and `binder_cumulant(data; conjugate = true)`.
 
+The same works on the 3D cubic lattice with [`ImpurityHOTRG_3D`](@ref), e.g. for the 3D Ising model:
+```julia
+β = 0.22
+T = classical_ising_3D(Trivial, β)
+T_imps = [classical_ising_3D_impurity(β; order = k) for k in 1:4]
+data = run!(ImpurityHOTRG_3D(T, T_imps), truncrank(6), maxiter(10))
+U4 = binder_ratio(data)
+```
+
 ## Verbosity
 There are 3 levels of verbosity implemented in TNRKit:
 - Level 0: no TNRKit messages whatsoever.
@@ -107,6 +117,7 @@ TNRKit includes several common models out of the box.
 - Ising model in 2D: `classical_ising(S, β; h=0)` where `S` can be `Trivial` or `Z2Irrep` to specify the symmetry.
 - Ising model in 2D with impurities: `classical_ising_impurity(β; h=0, order=1)` (σ^order impurity).
 - Ising model in 3D: `classical_ising_3D(S, β; h=0)` where `S` can be `Trivial` or `Z2Irrep` to specify the symmetry.
+- Ising model in 3D with impurities: `classical_ising_3D_impurity(β; order=1)` (σ^order impurity, for `ImpurityHOTRG_3D`).
 - Potts model in 2D: `classical_potts(S, q, β)`, where `S` can be `Trivial` or `ZNIrrep{q}` to specify the symmetry.
 - Potts model in 2D with impurities: `classical_potts_impurity(q, β, k1, k2)` (m^k1 (m*)^k2 impurity).
 - Six Vertex model: `sixvertex(S, elt; a=1.0, b=1.0, c=1.0)` where `S` can be `Trivial`, `U1Irrep` or `CU1Irrep` to specify the symmetry and `elt` can be any number type (default is `Float64`).
