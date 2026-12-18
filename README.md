@@ -119,12 +119,15 @@ To choose the verbosity level, simply use `run!(...; verbosity=n)`. The default 
 TNRKit includes several common models out of the box.
 - Ising model in 2D: `classical_ising(S, β; h=0)` where `S` can be `Trivial` or `Z2Irrep` to specify the symmetry.
 - Ising model in 2D with impurities: `classical_ising_impurity(β; h=0, order=1)` (σ^order impurity).
+- Ising model in 2D in the plaquette (spin) basis: `classical_ising_plaquette(β; h=0, Jx=1, Jy=1)`, with impurities `classical_ising_plaquette_impurity(β; order=1, staggered=false)` (m^order, or the staggered m_s^order) and `classical_ising_plaquette_energy_impurity(β; order=1)` (e^order). The legs are the spins, so every entry is a Boltzmann weight: `J < 0` (antiferromagnet) gives a real, non-negative tensor, and every impurity, including the staggered magnetisation, is a uniform on-site insertion.
 - Ising model in 3D: `classical_ising_3D(S, β; h=0)` where `S` can be `Trivial` or `Z2Irrep` to specify the symmetry.
 - Potts model in 2D: `classical_potts(S, q, β)`, where `S` can be `Trivial` or `ZNIrrep{q}` to specify the symmetry.
 - Potts model in 2D with impurities: `classical_potts_impurity(q, β, k1, k2)` (m^k1 (m*)^k2 impurity).
+- Potts model in 2D with an energy impurity: `classical_potts_plaquette_energy_impurity(q, β; order=1)` (e^order impurity).
 - Six Vertex model: `sixvertex(S; T=Float64, a=1.0, b=1.0, c=1.0)` where `S` can be `Trivial`, `U1Irrep` or `CU1Irrep` to specify the symmetry and `T` can be any number type (default is `Float64`).
 - Eight Vertex model: `eightvertex(S; T=Float64, a=1.0, b=1.0, c=1.0, d=1.0)` where `S` can be `Trivial`, `Z2Irrep` or `D4Irrep` to specify the symmetry and `T` can be any number type (default is `Float64`).
 - Sixteen Vertex model: `sixteenvertex(S; T=Float64, a=1.0, b=1.0, c=1.0, d=1.0, e=1.0, f=1.0, g=1.0, h=1.0)` where `S` can be `Trivial` or `Z2Irrep` to specify the symmetry and `T` can be any number type (default is `Float64`).
+- Vertex models with impurities: `vertex_polarization_impurity(; order=(1, 0), staggered=false, a, ..., h)` (p_x^nx p_y^ny, or the staggered polarisation) and `vertex_energy_impurity(; order=1, a, ..., h)` (ε^order with ε = -ln w). 
 - Clock model: `classical_clock(S, q, β)` where `S` can be `Trivial`, `ZNIrrep{q}` or `DNIrrep{q}` to specify the symmetry.
 - ZN Gauge theory in 3D: `ZN_gaugetheory_dual(N, β)` where `N` is the order of the gauge group.
 - XY model in 2D: `classical_XY(S, β, charge_trunc)` where `S` can be `U1Irrep` or `CU1Irrep` to specify the symmetry.
