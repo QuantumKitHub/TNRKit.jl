@@ -136,3 +136,55 @@ function classical_potts_impurity(::Type{Trivial}, q::Int64, β::Real, k1::Int64
 
     return t
 end
+
+"""
+    classical_potts_plaquette_energy_impurity(q::Int64; kwargs...)
+    classical_potts_plaquette_energy_impurity(q::Int64, β::Real; kwargs...)
+    classical_potts_plaquette_energy_impurity(::Type{Trivial}, q::Int64, β::Real; T::Type{<:Number} = Float64, order::Integer = 1)
+
+Constructs the partition function tensor `classical_potts(Trivial, q, β)` (in the spin basis) for the classical Potts model
+with `q` states and a given inverse temperature `β` with the energy impurity ``e^{order}``.
+Compatible with no symmetry. Defaults to `β = potts_βc(q)` if the inverse temperature is not provided.
+
+That tensor is a plaquette tensor: its legs are the four corner spins ``σ_W, σ_S, σ_N, σ_E`` of a black
+plaquette (the SW, SE, NW and NE corners, as drawn in [`classical_ising_plaquette`](@ref)) and its weight is
+``e^{-βE}`` with ``E = -δ(σ_W, σ_S) - δ(σ_S, σ_E) - δ(σ_N, σ_E) - δ(σ_N, σ_W)``, the energy of the four bonds of the plaquette. Every spin is shared by two tensors, so the energy per spin is
+
+```math
+e = \\frac{E}{2} .
+```
+
+The insertion is symmetric over the four bonds, and every entry of the tensor is multiplied by ``e^{order}``.
+Every bond is in exactly one tensor, so [`ImpurityHOTRG`](@ref) gives the moments of the energy per spin.
+The order `0` gives the pure tensor.
+
+!!! warning
+    Use `classical_potts(Trivial, q, β)` as the pure tensor, not [`classical_potts_impurity`](@ref), which is in a different basis.
+
+# Examples
+```julia
+    q = 3
+    β = potts_βc(q)
+    T = classical_potts(Trivial, q, β)
+    T_imps = [classical_potts_plaquette_energy_impurity(q, β; order = k) for k in 1:2]
+    data = run!(ImpurityHOTRG(T, T_imps), truncrank(16), maxiter(10))
+    u = impurity_moment(data, 1) # internal energy per spin, -(1 + 1/√q) at βc
+```
+
+See also: [`classical_potts`](@ref), [`classical_ising_plaquette_energy_impurity`](@ref).
+"""
+function classical_potts_plaquette_energy_impurity(q::Int64, β::Real; kwargs...)
+    return classical_potts_plaquette_energy_impurity(Trivial, q, β; kwargs...)
+end
+classical_potts_plaquette_energy_impurity(q::Int64; kwargs...) = classical_potts_plaquette_energy_impurity(q, potts_βc(q); kwargs...)
+function classical_potts_plaquette_energy_impurity(::Type{Trivial}, q::Int64, β::Real; T::Type{<:Number} = Float64, order::Integer = 1)
+    order ≥ 0 || throw(ArgumentError("The order of the impurity must be non-negative"))
+    t = zeros(T, q, q, q, q)
+    for i in 1:q, j in 1:q, k in 1:q, l in 1:q
+        # same energy as in TNRKit's `potts_tensor`: the four bonds around the plaquette
+        E = -(Int(i == j) + Int(j == l) + Int(k == l) + Int(k == i))
+        # per spin: two spins per tensor
+        t[i, j, k, l] = exp(-β * E) * (E / 2)^order
+    end
+    return TensorMap(t, ℂ^q ⊗ ℂ^q ← ℂ^q ⊗ ℂ^q)
+end
