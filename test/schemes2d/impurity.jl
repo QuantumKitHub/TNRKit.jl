@@ -34,8 +34,8 @@ end
     @test_throws ArgumentError ImpurityHOTRG(T, Dict((1, 0) => T1, (1, 1) => T1))    # (0, 1) missing
     @test_throws ArgumentError ImpurityHOTRG(T, Dict((-1, 1) => T1))                 # negative order
     T_wrong = TensorMap(randn(3, 3, 3, 3), ℂ^3 ⊗ ℂ^3 ← ℂ^3 ⊗ ℂ^3)
-    @test_throws ArgumentError ImpurityHOTRG(T_wrong, T_wrong, T_wrong, T1) 
-    
+    @test_throws ArgumentError ImpurityHOTRG(T_wrong, T_wrong, T_wrong, T1)          # different spaces
+
     # Wrong input
     @test_throws MethodError ImpurityHOTRG(classical_ising_3D(Trivial), classical_ising_3D(Trivial))
 end
