@@ -295,3 +295,50 @@ function classical_ising_3D(::Type{Z2Irrep}, β::Real; T::Type{<:Number} = Float
 
     return permute(t, ((1, 4), (5, 6, 2, 3)))
 end
+
+"""
+    classical_ising_3D_impurity(; kwargs...)
+    classical_ising_3D_impurity([Type{Trivial}], β::Real; T::Type{<:Number} = Float64, J = 1.0, order::Integer = 1)
+
+Constructs the partition function tensor for a symmetric 3D cubic lattice
+for the classical Ising model with a given inverse temperature `β`
+with a magnetisation impurity ``σ^{order}``. Compatible with no symmetry on each of its spaces.
+
+The tensor has the same spaces as `classical_ising_3D(Trivial, β; ...)`, which is the pure tensor to use together with this impurity tensor.
+Since ``σ^2 = 1``, an even `order` gives the pure tensor and an odd `order` gives the ``σ`` impurity.
+This makes it easy to construct all impurity tensors for [`ImpurityHOTRG_3D`](@ref), e.g. `[classical_ising_3D_impurity(β; order = k) for k in 1:4]`.
+
+# Examples
+```julia
+    classical_ising_3D_impurity()                       # default: σ impurity at ising_βc_3D
+    classical_ising_3D_impurity(0.25; J = 1.5)          # custom inverse temperature and coupling constant
+    classical_ising_3D_impurity(0.25; order = 2)        # σ² impurity (= pure tensor)
+```
+
+See also: [`classical_ising_3D`](@ref), [`classical_ising_impurity`](@ref).
+"""
+function classical_ising_3D_impurity(β::Real; kwargs...)
+    return classical_ising_3D_impurity(Trivial, β; kwargs...)
+end
+classical_ising_3D_impurity(; kwargs...) = classical_ising_3D_impurity(ising_βc_3D; kwargs...)
+classical_ising_3D_impurity(::Type{Trivial}; kwargs...) = classical_ising_3D_impurity(Trivial, ising_βc_3D; kwargs...)
+function classical_ising_3D_impurity(::Type{Trivial}, β::Real; T::Type{<:Number} = Float64, J = 1.0, order::Integer = 1)
+    order ≥ 0 || throw(ArgumentError("The order of the impurity must be non-negative"))
+    K = β * J
+
+    # Boltzmann weights
+    t = T[exp(K) exp(-K); exp(-K) exp(K)]
+    r = eigen(t)
+    q = r.vectors * sqrt(LinearAlgebra.Diagonal(r.values)) * r.vectors
+
+    # local partition function tensor with σ^order inserted (σ = +1, -1 for index 1, 2)
+    O = zeros(T, 2, 2, 2, 2, 2, 2)
+    O[1, 1, 1, 1, 1, 1] = 1
+    O[2, 2, 2, 2, 2, 2] = (-1)^order
+    @tensor o[-1 -2; -3 -4 -5 -6] := O[1 2; 3 4 5 6] * q[-1; 1] * q[-2; 2] * q[-3; 3] *
+        q[-4; 4] * q[-5; 5] * q[-6; 6]
+
+    TMS = ℂ^2 ⊗ (ℂ^2)' ← ℂ^2 ⊗ ℂ^2 ⊗ (ℂ^2)' ⊗ (ℂ^2)'
+
+    return TensorMap(o, TMS)
+end
