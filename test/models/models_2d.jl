@@ -24,6 +24,8 @@ model_temp_answer_string_2d = [
     (sixvertex(Trivial), 1.0, 3 / 2 * log(3 / 4), "Six-vertex model with no symmetry"),
     (sixvertex(U1Irrep), 1.0, 3 / 2 * log(3 / 4), "Six-vertex model with U(1) symmetry"),
     (sixvertex(), 1.0, 3 / 2 * log(3 / 4), "Six-vertex model with CU(1) symmetry"),
+    (classical_blume_capel(Trivial), blume_capel_βt, -0.07017401533840921, "Blume-Capel model at the tricritical point with no symmetry"), # This is an approximation!
+    (classical_blume_capel(), blume_capel_βt, -0.07017401533840921, "Blume-Capel model at the tricritical point with ℤ₂ symmetry"), # This is an approximation!
     # (classical_XY(U1Irrep, 0.89351, 6), 0.89351, -1.0251, "Classical XY model with U(1) symmetry"), # This is an approximation!
     # (classical_XY(CU1Irrep, 0.89351, 6), 0.89351, -1.0251, "Classical XY model with CU(1) symmetry"), # This is an approximation!
 ]
@@ -73,4 +75,17 @@ end
     @test isapprox(Ttriv, Tu1; atol)
     @test isapprox(Ttriv, Tcu1; atol)
     @test isapprox(Tu1, Tcu1; atol)
+end
+
+@testset "Blume-Emery-Griffiths crosscheck" begin
+    β, K, Δ, J = 0.7, -0.6, 0.3, -1.0 # negative K and J give negative bond weights
+    @test convert(Array, classical_blume_emery_griffiths(Trivial, β, K, Δ; J)) ≈
+        convert(Array, classical_blume_emery_griffiths(Z2Irrep, β, K, Δ; J)) atol = 1.0e-6
+
+    # The trace of a single tensor is the partition function of a single site with two self-bonds
+    for (S, h) in ((Trivial, 0.3), (Z2Irrep, 0.0))
+        t = classical_blume_emery_griffiths(S, β, K, Δ; J, h)
+        Z_exact = sum(exp(β * (2J * s^2 + 2K * s^4 - Δ * s^2 + h * s)) for s in -1:1)
+        @test (@tensor t[1 2; 2 1]) ≈ Z_exact
+    end
 end
