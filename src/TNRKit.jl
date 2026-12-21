@@ -120,6 +120,9 @@ export classical_clock, ZN_gauge_theory_dual
 include("models/XY.jl")
 export classical_XY, XY_βc
 
+include("models/blume-emery-griffiths.jl")
+export classical_blume_capel, classical_blume_emery_griffiths, blume_capel_βt, blume_capel_Δt
+
 include("models/phi4_real.jl")
 export phi4_real, phi4_real_imp, phi4_real_imp1, phi4_real_imp2
 
