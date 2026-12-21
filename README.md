@@ -126,6 +126,8 @@ TNRKit includes several common models out of the box.
 - Clock model: `classical_clock(S, q, β)` where `S` can be `Trivial`, `ZNIrrep{q}` or `DNIrrep{q}` to specify the symmetry.
 - ZN Gauge theory in 3D: `ZN_gaugetheory_dual(N, β)` where `N` is the order of the gauge group.
 - XY model in 2D: `classical_XY(S, β, charge_trunc)` where `S` can be `U1Irrep` or `CU1Irrep` to specify the symmetry.
+- Blume-Capel model: `classical_blume_capel(S, β, Δ; h=0)` where `S` can be `Trivial` or `Z2Irrep` to specify the symmetry. Defaults to the tricritical point `(blume_capel_βt, blume_capel_Δt)`.
+- Blume-Emery-Griffiths model: `classical_blume_emery_griffiths(S, β, K, Δ; h=0)` where `S` can be `Trivial` or `Z2Irrep` to specify the symmetry.
 - Real $\phi^4$ model: `phi4_real(S, K, μ0, λ, h)` where `S` can be `Trivial` or `Z2Irrep` to specify the symmetry.
 - Real $\phi^4$ model with impurities: `phi4_real_imp(S, K, μ0, λ, n, h)` (ϕ^n impurity), `phi4_real_imp1(S, K, μ0, λ, h)` and `phi4_real_imp2(S, K, μ0, λ, h)` where `S` is `Trivial`.
 - Complex $\phi^4$ model: `phi4_complex(S, K, μ0, λ)` where `S` can be `Trivial`, `Z2Irrep ⊠ Z2Irrep` or `U1Irrep` to specify the symmetry.
