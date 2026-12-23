@@ -105,7 +105,7 @@ mutable struct ImpurityHOTRG{E, S, TT <: AbstractTensorMap{E, S, 2, 2}} <: TNRSc
 end
 
 # General constructor: any dictionary with (a, b) => T_ab
-function ImpurityHOTRG(T::TT, T_imp::AbstractDict) where {TT <: AbstractTensorMap}
+function ImpurityHOTRG(T::TT, T_imp::AbstractDict) where {TT <: AbstractTensorMap{<:Any, <:Any, 2, 2}}
     return ImpurityHOTRG(T, Dict{NTuple{2, Int}, TT}(T_imp))
 end
 
