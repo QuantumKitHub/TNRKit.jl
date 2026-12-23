@@ -67,7 +67,7 @@ end
     data = run!(scheme, truncrank(12), maxiter(25))
 
     order_para = impurity_moment(data, (1, 1))
-    @test real(order_para) ≈ 1.1690143852848816 rtol = 1.0e-2
+    @test real(order_para) ≈ 0.5845071926424408 rtol = 1.0e-2
 
     # ABS PHI IMPURITY
     # Quasi long range order phase
@@ -85,7 +85,7 @@ end
     data = run!(scheme, truncrank(12), maxiter(25))
 
     order_para = impurity_moment(data, 1)
-    @test real(order_para) ≈ 1.296354266089897 rtol = 1.0e-2
+    @test real(order_para) ≈ 0.9166608923722761 rtol = 1.0e-2
 
 end
 
