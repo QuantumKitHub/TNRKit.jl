@@ -80,10 +80,7 @@ end
 function CTM_init(T; bc = ones, bc_free = false)
     elt = eltype(T)
     Vps = [space(T)[i]' for i in 1:4]
-    V = oneunit(Vps[1])
-    if bc_free
-        V = Vps[1]
-    end
+    V = bc_free ? Vps[1] : oneunit(Vps[1])
     C = bc(elt, V ← V)
     El, Eb, Et, Er = [bc(elt, V ⊗ Vps[i] ← V) for i in 1:4]
     return C, C, C, C, El, Eb, Et, Er
@@ -170,11 +167,11 @@ end
 
 
 function run!(ctm::CTM, trunc::TruncationStrategy, criterion::maxiter; conv_criterion = 1.0e-8, verbosity = 1)
-    ES = corner_spectrum(ctm)
-    crit = true
-    steps = 0
-    hist = []
     LoggingExtras.withlevel(; verbosity) do
+        ES = corner_spectrum(ctm)
+        crit = true
+        steps = 0
+        hist = []
         @infov 1 "Starting CTM calculation\n $(ctm)\n"
         while crit
             ES_new = step!(ctm, trunc)
