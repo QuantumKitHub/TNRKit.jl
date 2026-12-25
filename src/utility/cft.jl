@@ -262,6 +262,5 @@ function solve_cvtheta(
     if !SciMLBase.successful_retcode(sol)
         @warn "Solver did not converge" retcode = sol.retcode resid = sol.resid
     end
-    xc, xv, xθ = sol.u
-    return exp(xc), exp(xv), π * sigmoid(xθ)
+    return exp(sol.u[1]), exp(sol.u[2]), π * sigmoid(sol.u[3])
 end
