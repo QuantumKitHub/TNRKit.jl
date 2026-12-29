@@ -82,10 +82,7 @@ function CTM_init(TA, TB; bc = ones, bc_free = false)
     elt = eltype(TA)
     Vps_A = [space(TA)[i]' for i in 1:4]
     Vps_B = [space(TB)[i]' for i in 1:4]
-    V = oneunit(Vps_A[1])
-    if bc_free
-        V = Vps_A[1]
-    end
+    V = bc_free ? Vps_A[1] : oneunit(Vps_A[1])
     C = bc(elt, V ← V)
     ElA, EbA, EtA, ErA = [bc(elt, V ⊗ Vps_B[i] ← V) for i in 1:4]
     ElB, EbB, EtB, ErB = [bc(elt, V ⊗ Vps_A[i] ← V) for i in 1:4]
@@ -211,11 +208,11 @@ function run!(
         conv_criterion = 1.0e-8,
         verbosity = 1,
     )
-    ES = corner_spectrum(ctm)
-    crit = true
-    steps = 0
-    hist = []
     LoggingExtras.withlevel(; verbosity) do
+        ES = corner_spectrum(ctm)
+        crit = true
+        steps = 0
+        hist = []
         @infov 1 "Starting CTM calculation\n $(ctm)\n"
         while crit
             ES_new = step!(ctm, trunc)

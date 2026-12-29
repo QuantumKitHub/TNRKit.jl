@@ -24,6 +24,16 @@ model_temp_answer_string_2d = [
     (classical_clock(D4Irrep, 4, log(√2 + 1)), log(√2 + 1), 2 * f_onsager, "4-state clock model with D₄ symmetry"),
     (classical_potts(Trivial, 3), potts_βc(3), -4.119552029995684, "Potts model with no symmetry"), # This is an approximation!
     (classical_potts(3), potts_βc(3), -4.119552029995684, "Potts model with ℤ₃ symmetry"), # This is an approximation!
+    (sixvertex(Trivial), 1.0, 3 / 2 * log(3 / 4), "Six-vertex model with no symmetry"),
+    (sixvertex(U1Irrep), 1.0, 3 / 2 * log(3 / 4), "Six-vertex model with U(1) symmetry"),
+    (sixvertex(), 1.0, 3 / 2 * log(3 / 4), "Six-vertex model with CU(1) symmetry"),
+    (eightvertex(Trivial), 1.0, -log(2), "Eight-vertex model with no symmetry"),
+    (eightvertex(Z2Irrep), 1.0, -log(2), "Eight-vertex model with Z2 symmetry"),
+    (eightvertex(), 1.0, -log(2), "Eight-vertex model with D4 symmetry"),
+    (sixteenvertex(Trivial), 1.0, -2log(2), "Sixteen-vertex model with no symmetry"),
+    (sixteenvertex(), 1.0, -2log(2), "Sixteen-vertex model with Z2 symmetry"),
+    (classical_blume_capel(Trivial), blume_capel_βt, -0.07017401533840921, "Blume-Capel model at the tricritical point with no symmetry"), # This is an approximation!
+    (classical_blume_capel(), blume_capel_βt, -0.07017401533840921, "Blume-Capel model at the tricritical point with ℤ₂ symmetry"), # This is an approximation!
     # (classical_XY(U1Irrep, 0.89351, 6), 0.89351, -1.0251, "Classical XY model with U(1) symmetry"), # This is an approximation!
     # (classical_XY(CU1Irrep, 0.89351, 6), 0.89351, -1.0251, "Classical XY model with CU(1) symmetry"), # This is an approximation!
 ]
@@ -138,4 +148,50 @@ end
     T_imps = [classical_potts_plaquette_energy_impurity(q, β; order = k) for k in 1:2]
     data = run!(ImpurityHOTRG(classical_potts(Trivial, q, β), T_imps), truncrank(16), maxiter(20))
     @test impurity_moment(data, 1) ≈ (onsager_internal_energy(β / 2) - 2) / 2 rtol = 1.0e-5
+end
+
+# Add tests for cross-checking the different vertex models
+@testset "Crosscheck" begin
+    # 6 vertex models
+    a, b, c = 1.0, 2.0, 3.0
+    T6_triv = convert(Array, sixvertex(Trivial; a, b, c))
+    T6_u1 = convert(Array, sixvertex(U1Irrep; a, b, c))
+    T6_cu1 = convert(Array, sixvertex(CU1Irrep; a, b, c))
+
+    atol = 1.0e-6
+    @test T6_triv ≈ T6_u1 atol = atol
+    @test T6_triv ≈ T6_cu1 atol = atol
+
+    # 8 vertex models
+    d = 4.0
+    T8_triv = convert(Array, eightvertex(Trivial; a, b, c, d))
+    T8_Z2 = convert(Array, eightvertex(Z2Irrep; a, b, c, d))
+    T8_D4 = convert(Array, eightvertex(D4Irrep; a, b, c, d))
+    @test T8_triv ≈ T8_Z2 atol = atol
+    @test T8_triv ≈ T8_D4 atol = atol
+
+    T8_triv_0 = convert(Array, eightvertex(Trivial; a, b, c, d = 0.0))
+    @test T6_triv ≈ T8_triv_0 atol = atol
+
+    # 16 vertex models (the Z2 tensor lives in the rotated basis (|+⟩ ± |-⟩)/√2)
+    weights = (; a, b, c, d, e = 5.0, f = 6.0, g = 7.0, h = 8.0)
+    H = TensorMap([1.0 1.0; 1.0 -1.0] / sqrt(2), ℂ^2, ℂ^2)
+    T16 = (H ⊗ H) * sixteenvertex(Trivial; weights...) * (H ⊗ H)'
+    @test convert(Array, T16) ≈ convert(Array, sixteenvertex(Z2Irrep; weights...)) atol = atol
+
+    T16_triv_0 = convert(Array, sixteenvertex(Trivial; a, b, c, d, e = 0.0, f = 0.0, g = 0.0, h = 0.0))
+    @test T8_triv ≈ T16_triv_0 atol = atol
+end
+
+@testset "Blume-Emery-Griffiths crosscheck" begin
+    β, K, Δ, J = 0.7, -0.6, 0.3, -1.0 # negative K and J give negative bond weights
+    @test convert(Array, classical_blume_emery_griffiths(Trivial, β, K, Δ; J)) ≈
+        convert(Array, classical_blume_emery_griffiths(Z2Irrep, β, K, Δ; J)) atol = 1.0e-6
+
+    # The trace of a single tensor is the partition function of a single site with two self-bonds
+    for (S, h) in ((Trivial, 0.3), (Z2Irrep, 0.0))
+        t = classical_blume_emery_griffiths(S, β, K, Δ; J, h)
+        Z_exact = sum(exp(β * (2J * s^2 + 2K * s^4 - Δ * s^2 + h * s)) for s in -1:1)
+        @test (@tensor t[1 2; 2 1]) ≈ Z_exact
+    end
 end
