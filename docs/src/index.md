@@ -120,10 +120,14 @@ TNRKit includes several common models out of the box.
 - Ising model in 3D with impurities: `classical_ising_3D_impurity(β; order=1)` (σ^order impurity, for `ImpurityHOTRG_3D`).
 - Potts model in 2D: `classical_potts(S, q, β)`, where `S` can be `Trivial` or `ZNIrrep{q}` to specify the symmetry.
 - Potts model in 2D with impurities: `classical_potts_impurity(q, β, k1, k2)` (m^k1 (m*)^k2 impurity).
-- Six Vertex model: `sixvertex(S, elt; a=1.0, b=1.0, c=1.0)` where `S` can be `Trivial`, `U1Irrep` or `CU1Irrep` to specify the symmetry and `elt` can be any number type (default is `Float64`).
+- Six Vertex model: `sixvertex(S; T=Float64, a=1.0, b=1.0, c=1.0)` where `S` can be `Trivial`, `U1Irrep` or `CU1Irrep` to specify the symmetry and `T` can be any number type (default is `Float64`).
+- Eight Vertex model: `eightvertex(S; T=Float64, a=1.0, b=1.0, c=1.0, d=1.0)` where `S` can be `Trivial`, `Z2Irrep` or `D4Irrep` to specify the symmetry and `T` can be any number type (default is `Float64`).
+- Sixteen Vertex model: `sixteenvertex(S; T=Float64, a=1.0, b=1.0, c=1.0, d=1.0, e=1.0, f=1.0, g=1.0, h=1.0)` where `S` can be `Trivial` or `Z2Irrep` to specify the symmetry and `T` can be any number type (default is `Float64`).
 - Clock model: `classical_clock(S, q, β)` where `S` can be `Trivial`, `ZNIrrep{q}` or `DNIrrep{q}` to specify the symmetry.
 - ZN Gauge theory in 3D: `ZN_gaugetheory_dual(N, β)` where `N` is the order of the gauge group.
 - XY model in 2D: `classical_XY(S, β, charge_trunc)` where `S` can be `U1Irrep` or `CU1Irrep` to specify the symmetry.
+- Blume-Capel model: `classical_blume_capel(S, β, Δ; h=0)` where `S` can be `Trivial` or `Z2Irrep` to specify the symmetry. Defaults to the tricritical point `(blume_capel_βt, blume_capel_Δt)`.
+- Blume-Emery-Griffiths model: `classical_blume_emery_griffiths(S, β, K, Δ; h=0)` where `S` can be `Trivial` or `Z2Irrep` to specify the symmetry.
 - Real $\phi^4$ model: `phi4_real(S, K, μ0, λ, h)` where `S` can be `Trivial` or `Z2Irrep` to specify the symmetry.
 - Real $\phi^4$ model with impurities: `phi4_real_imp(S, K, μ0, λ, n, h)` (ϕ^n impurity), `phi4_real_imp1(S, K, μ0, λ, h)` and `phi4_real_imp2(S, K, μ0, λ, h)` where `S` is `Trivial`.
 - Complex $\phi^4$ model: `phi4_complex(S, K, μ0, λ)` where `S` can be `Trivial`, `Z2Irrep ⊠ Z2Irrep`, `U1Irrep` or `CU1Irrep` (O(2)) to specify the symmetry.
