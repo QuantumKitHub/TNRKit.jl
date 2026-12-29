@@ -72,6 +72,10 @@ The following schemes are currently implemented:
 - HOTRG_3D (higher order TRG)
 - ThermalTNR (thermal TNR)
 
+**3D Impurity Methods**
+- ImpurityHOTRG_3D (Moments of arbitrary order via 3D HOTRG, extracted with `impurity_moment`, `binder_ratio` and `binder_cumulant`)
+
+
 This project is under active development. The interface is subject to changes. Any feedback about the user interface or the internals is much appreciated. The github discussions page is a great place to talk!
 
 # Quick Start Guide
@@ -121,6 +125,7 @@ TNRKit includes several common models out of the box.
 - Ising model in 2D: `classical_ising(S, β; h=0)` where `S` can be `Trivial` or `Z2Irrep` to specify the symmetry.
 - Ising model in 2D with impurities: `classical_ising_impurity(β; h=0, order=1)` with a $\sigma$^`order` impurity.
 - Ising model in 3D: `classical_ising_3D(S, β; h=0)` where `S` can be `Trivial` or `Z2Irrep` to specify the symmetry.
+- Ising model in 3D with impurities: `classical_ising_3D_impurity(β; order=1)` (σ^order impurity, for `ImpurityHOTRG_3D`).
 - Potts model in 2D: `classical_potts(S, q, β)`, where `S` can be `Trivial` or `ZNIrrep{q}` to specify the symmetry.
 - Potts model in 2D with impurities: `classical_potts_impurity(q, β, k1, k2)` with an m^`k1` (m\*)^`k2` impurity, where `classical_potts_impurity(q, β, 0, 0)` is the corresponding pure tensor.
 - Six Vertex model: `sixvertex(S, elt; a=1.0, b=1.0, c=1.0)` where `S` can be `Trivial`, `U1Irrep` or `CU1Irrep` to specify the symmetry and `elt` can be any number type (default is `Float64`).
