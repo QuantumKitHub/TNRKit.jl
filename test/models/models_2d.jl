@@ -26,9 +26,9 @@ model_temp_answer_string_2d = [
     (sixvertex(), 1.0, 3 / 2 * log(3 / 4), "Six-vertex model with CU(1) symmetry"),
     (eightvertex(Trivial), 1.0, -log(2), "Eight-vertex model with no symmetry"),
     (eightvertex(Z2Irrep), 1.0, -log(2), "Eight-vertex model with Z2 symmetry"),
-    (eightvertex(D4Irrep), 1.0, -log(2), "Eight-vertex model with D4 symmetry"),
+    (eightvertex(), 1.0, -log(2), "Eight-vertex model with D4 symmetry"),
     (sixteenvertex(Trivial), 1.0, -2log(2), "Sixteen-vertex model with no symmetry"),
-    (sixteenvertex(Z2Irrep), 1.0, -2log(2), "Sixteen-vertex model with Z2 symmetry"),
+    (sixteenvertex(), 1.0, -2log(2), "Sixteen-vertex model with Z2 symmetry"),
     (classical_blume_capel(Trivial), blume_capel_βt, -0.07017401533840921, "Blume-Capel model at the tricritical point with no symmetry"), # This is an approximation!
     (classical_blume_capel(), blume_capel_βt, -0.07017401533840921, "Blume-Capel model at the tricritical point with ℤ₂ symmetry"), # This is an approximation!
     # (classical_XY(U1Irrep, 0.89351, 6), 0.89351, -1.0251, "Classical XY model with U(1) symmetry"), # This is an approximation!
