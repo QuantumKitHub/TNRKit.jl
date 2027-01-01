@@ -147,8 +147,6 @@ end
 # ====================================
 
 # Utility functions
-sigmoid(x) = 1 / (1 + exp(-x))
-logit(p) = log(p / (1 - p))
 function _find_λ0(TA, TB, shape)
     I = sectortype(TA)
     charge = one(I)
@@ -225,42 +223,29 @@ function _extract_tau_and_c_2x2(
 end
 
 """
-    solve_cvtheta(a1, a2, a3; c0 = 0.5, v0 = 1.0, θ0 = π / 2, fast::Bool = true)
+    solve_cvtheta(a1, a2, a3; fast::Bool = true)
 
-Solve for positive (c, v) and θ ∈ (0, π).
+Solve for positive (c, v) and θ ∈ (0, π), where τ = v * cis(θ), in
+- `a1 = k * (1 / v - v)`
+- `a2 = k * v * (m / abs2(1 - τ) - 1)`
+- `a3 = k * v * (m / abs2(1 + τ) - 1)`
+with `k = c * sin(θ) / 2, m = 4` if `fast`, and `k = c * sin(θ), m = 1` otherwise.
+Eliminating v and θ leaves a cubic equation for `w = k * v`, solved by its largest root.
 """
-function solve_cvtheta(
-        a1, a2, a3; c0 = 0.5, v0 = 1.0, θ0 = π / 2, fast::Bool = true
-    )
-    function f!(du, u, p)
-        xc, xv, xθ = u
-        # Work in unconstrained coords to keep variables in their natural domain
-        c = exp(xc)         # make c > 0
-        v = exp(xv)         # make v > 0
-        θ = π * sigmoid(xθ) # make θ ∈ (0, π)
+function solve_cvtheta(a1, a2, a3; fast::Bool = true)
+    a1, a2, a3 = Float64.((a1, a2, a3))
+    s, p = a2 + a3, a2 * a3
+    # w^3 + q2 * w^2 + q1 * w + q0 = 0
+    q2, q1, q0 = fast ? (3a1, a1 * s - 2p, -a1 * p) ./ 2 : (3s, 4p + a1 * s, 2a1 * p) ./ 2
+    w = maximum(real, LinearAlgebra.eigvals([0 0 -q0; 1 0 -q1; 0 1 -q2]))
 
-        sinθ, cosθ = sin(θ), cos(θ)
-        vm, vp = 1 + v^2 - 2v * cosθ, 1 + v^2 + 2v * cosθ
-        if fast
-            csinθ = c * sinθ / 2
-            du[1] = (1 / v - v) * csinθ - a1
-            du[2] = (4 / vm - 1) * v * csinθ - a2
-            du[3] = (4 / vp - 1) * v * csinθ - a3
-        else
-            csinθ = c * sinθ
-            du[1] = (1 / v - v) * csinθ - a1
-            du[2] = (1 / vm - 1) * v * csinθ - a2
-            du[3] = (1 / vp - 1) * v * csinθ - a3
-        end
-        return nothing
+    m = fast ? 4 : 1
+    v² = w / (a1 + w)
+    cosθ = m * w * (1 / (w + a3) - 1 / (w + a2)) / (4 * sqrt(abs(v²)))
+    if !(w > 0 && v² > 0 && abs(cosθ) < 1)
+        @warn "No valid modular parameter and central charge found" a1 a2 a3
+        return NaN, NaN, NaN
     end
-
-    # Initial guess in unconstrained space
-    u0 = [log(c0), log(v0), logit(θ0 / π)]
-    prob = NonlinearProblem(f!, u0)
-    sol = solve(prob, NewtonRaphson(; autodiff = AutoForwardDiff()))
-    if !SciMLBase.successful_retcode(sol)
-        @warn "Solver did not converge" retcode = sol.retcode resid = sol.resid
-    end
-    return exp(sol.u[1]), exp(sol.u[2]), π * sigmoid(sol.u[3])
+    v, θ = sqrt(v²), acos(cosθ)
+    return (fast ? 2 : 1) * w / (v * sin(θ)), v, θ
 end
