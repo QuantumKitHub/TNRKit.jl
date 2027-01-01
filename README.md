@@ -72,6 +72,10 @@ The following schemes are currently implemented:
 - HOTRG_3D (higher order TRG)
 - ThermalTNR (thermal TNR)
 
+**3D Impurity Methods**
+- ImpurityHOTRG_3D (Moments of arbitrary order via 3D HOTRG, extracted with `impurity_moment`, `binder_ratio` and `binder_cumulant`)
+
+
 This project is under active development. The interface is subject to changes. Any feedback about the user interface or the internals is much appreciated. The github discussions page is a great place to talk!
 
 # Quick Start Guide
@@ -122,6 +126,7 @@ TNRKit includes several common models out of the box.
 - Ising model in 2D with impurities: `classical_ising_impurity(β; h=0, order=1)` (σ^order impurity).
 - Ising model in 2D in the plaquette (spin) basis: `classical_ising_plaquette(β; h=0, Jx=1, Jy=1)`, with impurities `classical_ising_plaquette_impurity(β; order=1, staggered=false)` (m^order, or the staggered m_s^order) and `classical_ising_plaquette_energy_impurity(β; order=1)` (e^order). The legs are the spins, so every entry is a Boltzmann weight: `J < 0` (antiferromagnet) gives a real, non-negative tensor, and every impurity, including the staggered magnetisation, is a uniform on-site insertion.
 - Ising model in 3D: `classical_ising_3D(S, β; h=0)` where `S` can be `Trivial` or `Z2Irrep` to specify the symmetry.
+- Ising model in 3D with impurities: `classical_ising_3D_impurity(β; order=1)` (σ^order impurity, for `ImpurityHOTRG_3D`).
 - Potts model in 2D: `classical_potts(S, q, β)`, where `S` can be `Trivial` or `ZNIrrep{q}` to specify the symmetry.
 - Potts model in 2D with impurities: `classical_potts_impurity(q, β, k1, k2)` (m^k1 (m*)^k2 impurity).
 - Potts model in 2D with an energy impurity: `classical_potts_plaquette_energy_impurity(q, β; order=1)` (e^order impurity).

@@ -11,7 +11,6 @@ using SpecialFunctions
 using FastGaussQuadrature
 using QuadGK
 using Roots
-using NonlinearSolve
 using Base.Threads
 using Combinatorics: permutations
 import TensorKitTensors.SpinOperators as SO
@@ -50,6 +49,7 @@ include("schemes/ctm/c3vctm_honeycomb.jl")
 # Impurity methods
 include("schemes/impuritytrg.jl")
 include("schemes/impurityhotrg.jl")
+include("schemes/impurityhotrg3d.jl")
 
 # Correlation methods
 include("schemes/correlationhotrg.jl")
@@ -87,6 +87,7 @@ export CTM_honeycomb
 
 export ImpurityTRG
 export ImpurityHOTRG
+export ImpurityHOTRG_3D
 
 export CorrelationHOTRG
 
@@ -102,7 +103,7 @@ include("models/ising_honeycomb.jl")
 include("models/ising_plaquette.jl")
 export classical_ising, ising_βc, f_onsager, ising_cft_exact,
     ising_βc_3D, classical_ising_3D, ising_3D_free_energy_htse,
-    classical_ising_impurity, ising_anisotropic_βc, f_onsager_anisotropic,
+    classical_ising_impurity, classical_ising_3D_impurity, ising_anisotropic_βc, f_onsager_anisotropic,
     classical_ising_triangular, ising_βc_triangular, f_onsager_triangular,
     classical_ising_honeycomb, ising_βc_honeycomb, f_onsager_honeycomb,
     classical_ising_plaquette, classical_ising_plaquette_impurity, classical_ising_plaquette_energy_impurity
